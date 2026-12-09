@@ -1,0 +1,55 @@
+@{
+    var showOrganizerNotifications = User.IsInRole(EventRoles.Organizer);
+    var connectToEvents = showOrganizerNotifications || ViewData["EventLiveUpdates"] is true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Event Manager</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a href="#main" class="visually-hidden-focusable skip-link">Skip to content</a>
+    <header class="border-bottom bg-white">
+        <nav class="navbar navbar-expand-sm navbar-light container" aria-label="Main navigation">
+            <a class="navbar-brand fw-bold" asp-area="" asp-controller="Event" asp-action="Index">Event Manager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div id="navigation" class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Event" asp-action="Index">All events</a></li>
+                    @if (User.IsInRole(EventRoles.Organizer))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Event" asp-action="Create">Create event</a></li>
+                    }
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                </ul>
+                <partial name="_LoginPartial" />
+            </div>
+        </nav>
+    </header>
+    <main id="main" class="container py-4 py-md-5">
+        @if (showOrganizerNotifications)
+        {
+            <div id="organizer-notifications" role="status"></div>
+        }
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-success" role="status">@message</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="container border-top py-4 text-muted small">Event Manager 3.0 &middot; CST8359</footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (connectToEvents)
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/event-live.js" data-hub-url="@Url.Content("~/hubs/events")" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

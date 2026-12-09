@@ -1,0 +1,7 @@
+@model Attendee
+@{ ViewData["Title"] = "Delete attendee"; }
+<div class="form-page">
+<a asp-action="Index" asp-route-eventId="@Model.EventId" class="back-link">Back to attendees</a>
+<h1>Delete attendee?</h1><p>Remove <strong>@Model.Name</strong> (@Model.Email) from <strong>@ViewData["EventTitle"]</strong>? This cannot be undone.</p>
+<form asp-action="Delete" asp-route-eventId="@Model.EventId" asp-route-attendeeId="@Model.Id" method="post"><div class="actions"><button type="submit" class="btn btn-danger">Delete attendee</button><a asp-action="Index" asp-route-eventId="@Model.EventId" class="btn btn-outline-secondary">Cancel</a></div></form>
+</div>

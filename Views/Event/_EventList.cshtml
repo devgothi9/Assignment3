@@ -1,0 +1,48 @@
+@model List<Event>
+@{
+    var canManage = User.IsInRole(EventRoles.Organizer);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><h2>No events yet</h2></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle event-table">
+            <caption class="visually-hidden">Events ordered by date</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Date and time</th><th scope="col">Location</th><th scope="col">Attendees</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.Title</td>
+                    <td class="date-cell">@item.Date.ToString("MMM d, yyyy")<br /><span class="text-muted small">@item.Date.ToString("h:mm tt")</span></td>
+                    <td>@item.Location</td>
+                    <td>
+                        @if (signedIn)
+                        {
+                            <a asp-controller="Attendees" asp-action="Index" asp-route-eventId="@item.Id">@item.Attendees.Count registered</a>
+                        }
+                        else
+                        {
+                            <span>@item.Attendees.Count registered</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a asp-action="Details" asp-route-eventId="@item.Id" aria-label="View @item.Title">View</a>
+                            @if (canManage)
+                            {
+                                <a asp-action="Edit" asp-route-eventId="@item.Id" aria-label="Edit @item.Title">Edit</a>
+                                <a class="text-danger" asp-action="Delete" asp-route-eventId="@item.Id" aria-label="Delete @item.Title">Delete</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

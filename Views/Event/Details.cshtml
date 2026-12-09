@@ -1,0 +1,32 @@
+@model Event
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["EventLiveUpdates"] = true;
+    var canManage = User.IsInRole(EventRoles.Organizer);
+}
+<a asp-action="Index" class="back-link">Back to events</a>
+<div class="page-heading">
+    <div><h1>@Model.Title</h1><p class="text-muted mb-0">@Model.Date.ToString("MMMM d, yyyy 'at' h:mm tt") &middot; @Model.Location</p></div>
+    @if (canManage)
+    {
+        <div class="actions">
+            <a asp-action="Edit" asp-route-eventId="@Model.Id" class="btn btn-outline-primary">Edit event</a>
+            <a asp-action="Delete" asp-route-eventId="@Model.Id" class="btn btn-outline-danger">Delete event</a>
+        </div>
+    }
+</div>
+@if (!string.IsNullOrEmpty(Model.BannerUrl))
+{
+    <img src="@Model.BannerUrl" alt="Banner for @Model.Title" class="event-banner mb-4" />
+}
+else if (canManage)
+{
+    <div class="banner-empty mb-4">No banner uploaded. <a asp-action="Edit" asp-route-eventId="@Model.Id">Add a banner</a></div>
+}
+<section class="mb-5"><h2>About this event</h2><p class="description">@Model.Description</p></section>
+<section aria-labelledby="attendee-heading">
+    <div id="event-attendee-feed" data-event-id="@Model.Id" data-feed-url="@Url.Action("AttendeeFeed", new { eventId = Model.Id })" data-list-url="@Url.Action("Index")">
+        <partial name="_AttendeeFeed" model="Model" />
+    </div>
+    <p id="event-live-status" class="small text-muted mt-3" role="status"></p>
+</section>

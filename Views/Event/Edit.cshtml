@@ -1,0 +1,11 @@
+@model EventForm
+@{ ViewData["Title"] = "Edit event"; }
+<div class="form-page">
+<a asp-action="Details" asp-route-eventId="@Context.Request.RouteValues["eventId"]" class="back-link">Back to event</a>
+<h1>Edit event</h1><p class="text-muted">Update the event information or replace its banner.</p>
+<form asp-action="Edit" asp-route-eventId="@Context.Request.RouteValues["eventId"]" method="post" enctype="multipart/form-data">
+    <partial name="_Form" model="Model" />
+    <div class="actions"><button type="submit" class="btn btn-primary">Save changes</button><a asp-action="Details" asp-route-eventId="@Context.Request.RouteValues["eventId"]" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

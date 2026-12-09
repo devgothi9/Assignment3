@@ -1,0 +1,16 @@
+@model List<Event>
+@{
+    ViewData["Title"] = "Events";
+    ViewData["EventLiveUpdates"] = true;
+    var canManage = User.IsInRole(EventRoles.Organizer);
+}
+<div class="page-heading">
+    <div><h1>Events</h1><p class="text-muted mb-0">Browse upcoming events.</p></div>
+    @if (canManage)
+    {
+        <a asp-action="Create" class="btn btn-primary">Create new event</a>
+    }
+</div>
+<div id="event-list-feed" data-feed-url="@Url.Action("EventListFeed")">
+    <partial name="_EventList" model="Model" />
+</div>

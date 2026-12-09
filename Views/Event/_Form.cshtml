@@ -1,0 +1,20 @@
+@model EventForm
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" maxlength="150" /><span asp-validation-for="Title" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="5" maxlength="4000"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+<div class="row"><div class="col-md-6 mb-3"><label asp-for="Date" class="form-label"></label><input asp-for="Date" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" aria-describedby="date-help" /><div id="date-help" class="form-text">Use the local time at the event venue.</div><span asp-validation-for="Date" class="text-danger"></span></div>
+<div class="col-md-6 mb-3"><label asp-for="Location" class="form-label"></label><input asp-for="Location" class="form-control" maxlength="200" /><span asp-validation-for="Location" class="text-danger"></span></div></div>
+@if (!string.IsNullOrEmpty(Model.CurrentBannerUrl))
+{
+    <img src="@Model.CurrentBannerUrl" alt="Current event banner" class="event-banner mb-3" />
+}
+<div class="mb-4">
+    <label asp-for="Banner" class="form-label"></label>
+    <input asp-for="Banner" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" aria-describedby="banner-help" />
+    <div id="banner-help" class="form-text">PNG, JPEG, or WebP, up to 5 MB. Leave empty to keep the current banner. Choose the file again if the form needs corrections.</div>
+    <span asp-validation-for="Banner" class="text-danger"></span>
+</div>
+@if (ViewData["StorageConfigured"] is false)
+{
+    <p class="alert alert-warning">Banner uploads need Azure Storage configuration. You can save this event without a banner and add one later.</p>
+}

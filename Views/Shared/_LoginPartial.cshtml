@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+<ul class="navbar-nav align-items-sm-center">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item"><span class="navbar-text px-sm-2">@User.Identity?.Name</span></li>
+        <li class="nav-item">
+            <form asp-area="Identity" asp-page="/Account/Logout" method="post"
+                  asp-route-returnUrl="@Url.Action("Index", "Event", new { area = "" })">
+                <button type="submit" class="nav-link btn btn-link">Logout</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a></li>
+        <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+    }
+</ul>

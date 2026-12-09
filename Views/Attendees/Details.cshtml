@@ -1,0 +1,14 @@
+@model Attendee
+@{ ViewData["Title"] = Model.Name; }
+<a asp-action="Index" asp-route-eventId="@Model.EventId" class="back-link">Back to attendees</a>
+<div class="page-heading">
+    <div><h1>@Model.Name</h1><p class="text-muted mb-0">Registered for @ViewData["EventTitle"]</p></div>
+    @if (User.IsInRole(EventRoles.Organizer))
+    {
+        <div class="actions">
+            <a asp-action="Edit" asp-route-eventId="@Model.EventId" asp-route-attendeeId="@Model.Id" class="btn btn-outline-primary">Edit attendee</a>
+            <a asp-action="Delete" asp-route-eventId="@Model.EventId" asp-route-attendeeId="@Model.Id" class="btn btn-outline-danger">Remove attendee</a>
+        </div>
+    }
+</div>
+<dl><dt>Email</dt><dd class="email-cell">@Model.Email</dd><dt>Registration ID</dt><dd class="email-cell">@Model.Id</dd></dl>

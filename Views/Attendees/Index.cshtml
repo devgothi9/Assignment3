@@ -1,0 +1,45 @@
+@model Event
+@{
+    ViewData["Title"] = "Attendees - " + Model.Title;
+    var canManage = User.IsInRole(EventRoles.Organizer);
+}
+<a asp-controller="Event" asp-action="Details" asp-route-eventId="@Model.Id" class="back-link">Back to @Model.Title</a>
+<div class="page-heading">
+    <div><h1>Attendees</h1><p class="text-muted mb-0">@Model.Title &middot; @Model.Attendees.Count registered</p></div>
+    @if (canManage)
+    {
+        <a asp-action="Create" asp-route-eventId="@Model.Id" class="btn btn-primary">Add attendee</a>
+    }
+</div>
+@if (Model.Attendees.Count == 0)
+{
+    <div class="empty-state"><h2>No attendees yet</h2></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <caption class="visually-hidden">Registered attendees for @Model.Title</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Attendees.OrderBy(a => a.Name))
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td class="email-cell">@item.Email</td>
+                    <td>
+                        <div class="actions">
+                            <a asp-action="Details" asp-route-eventId="@Model.Id" asp-route-attendeeId="@item.Id" aria-label="View @item.Name">View</a>
+                            @if (canManage)
+                            {
+                                <a asp-action="Edit" asp-route-eventId="@Model.Id" asp-route-attendeeId="@item.Id" aria-label="Edit @item.Name">Edit</a>
+                                <a class="text-danger" asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-attendeeId="@item.Id" aria-label="Remove @item.Name">Remove</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

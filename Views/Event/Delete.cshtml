@@ -1,0 +1,9 @@
+@model Event
+@{ ViewData["Title"] = "Delete event"; }
+<div class="form-page">
+<a asp-action="Details" asp-route-eventId="@Model.Id" class="back-link">Back to event</a>
+<h1>Delete event?</h1>
+<p>You are about to delete <strong>@Model.Title</strong> and all <strong>@Model.Attendees.Count</strong> attendee registrations. This cannot be undone.</p>
+<dl><dt>Date and time</dt><dd>@Model.Date.ToString("MMMM d, yyyy 'at' h:mm tt")</dd><dt>Location</dt><dd>@Model.Location</dd></dl>
+<form asp-action="Delete" asp-route-eventId="@Model.Id" method="post"><div class="actions"><button type="submit" class="btn btn-danger">Delete event and registrations</button><a asp-action="Details" asp-route-eventId="@Model.Id" class="btn btn-outline-secondary">Cancel</a></div></form>
+</div>

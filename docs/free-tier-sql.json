@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "type": "string", "defaultValue": "canadacentral" },
+    "serverName": { "type": "string", "defaultValue": "[format('a2sql-{0}', uniqueString(resourceGroup().id))]" },
+    "databaseName": { "type": "string", "defaultValue": "EventManager2" },
+    "administratorLogin": { "type": "string", "defaultValue": "eventmanageradmin" },
+    "administratorPassword": {
+      "type": "securestring",
+      "minLength": 16,
+      "metadata": { "description": "Supply privately at deployment. Never save a password in a tracked parameters file." }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Sql/servers",
+      "apiVersion": "2023-08-01",
+      "name": "[parameters('serverName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "version": "12.0",
+        "administratorLogin": "[parameters('administratorLogin')]",
+        "administratorLoginPassword": "[parameters('administratorPassword')]",
+        "minimalTlsVersion": "1.2",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers/databases",
+      "apiVersion": "2023-08-01",
+      "name": "[format('{0}/{1}', parameters('serverName'), parameters('databaseName'))]",
+      "location": "[parameters('location')]",
+      "dependsOn": [ "[resourceId('Microsoft.Sql/servers', parameters('serverName'))]" ],
+      "sku": { "name": "GP_S_Gen5", "tier": "GeneralPurpose", "family": "Gen5", "capacity": 2 },
+      "properties": {
+        "createMode": "Default",
+        "maxSizeBytes": 34359738368,
+        "requestedBackupStorageRedundancy": "Local",
+        "useFreeLimit": true,
+        "freeLimitExhaustionBehavior": "AutoPause"
+      }
+    }
+  ],
+  "outputs": {
+    "serverHost": { "type": "string", "value": "[reference(resourceId('Microsoft.Sql/servers', parameters('serverName')), '2023-08-01').fullyQualifiedDomainName]" },
+    "databaseName": { "type": "string", "value": "[parameters('databaseName')]" },
+    "useFreeLimit": { "type": "bool", "value": true },
+    "freeLimitExhaustionBehavior": { "type": "string", "value": "AutoPause" }
+  }
+}
